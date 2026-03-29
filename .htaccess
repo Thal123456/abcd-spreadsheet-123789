@@ -1,0 +1,20 @@
+# 1) Prevent directory listing
+Options -Indexes
+
+# 2) Force HTTPS if available (optional, remove if local dev uses http)
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# 3) Basic security headers (may require Apache mod_headers)
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set X-XSS-Protection "1; mode=block"
+</IfModule>
+
+# 4) Protect session and sensitive files from direct web access
+<FilesMatch "^(config\.php|\.htaccess)$">
+  Order allow,deny
+  Deny from all
+</FilesMatch>
